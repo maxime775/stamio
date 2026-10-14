@@ -1,4 +1,5 @@
 import type { Sex, ThemeSlug } from "@/lib/types";
+import { DEBT_PUBLIC_DESCRIPTION } from "@/lib/debtPublicEditorial";
 
 export const THEMES: Array<{ slug: ThemeSlug; label: string; intro: string }> = [
   {
@@ -60,25 +61,26 @@ export const CSP_PROFESSIONS = [
   "Autres personnes sans activité professionnelle"
 ] as const;
 
-export const MAIN_THEME_POLL_CONTENT = {
-  societe: {
+// Fallback copy is poll-specific: several open questions can share one theme.
+export const POLL_CONTENT = {
+  taxeZucman: {
     question: "Êtes-vous pour ou contre la taxe Zucman ?",
     description: "Le débat sur la taxe Zucman porte sur la fiscalité des patrimoines les plus élevés, l’équité devant l’impôt et le rendement attendu d’un tel dispositif. Il interroge aussi ses effets possibles sur l’investissement, la localisation des capitaux et le financement de l’économie."
   },
-  politique: {
+  peineIneligibilite: {
     question: "Pensez-vous qu’une peine d’inéligibilité confirmée par la cour d’appel de Paris à l’encontre de Marine Le Pen constituerait une entrave au fonctionnement démocratique ?",
     description: "Le débat porte sur les effets qu’aurait une éventuelle confirmation en appel d’une peine d’inéligibilité sur l’application de la décision judiciaire, la compétition électorale et le fonctionnement démocratique. La question reste prospective et ne préjuge ni de la décision à venir ni de ses motifs."
   },
-  economie: {
-    question: "Pensez-vous que l’augmentation de la dette publique est un problème ?",
-    description: "Le débat sur l’augmentation de la dette publique porte sur sa soutenabilité, la charge d’intérêts et les marges de manœuvre dont disposent les pouvoirs publics. Son appréciation dépend notamment du niveau des taux d’intérêt, de la croissance et de l’usage des dépenses financées."
+  dettePublique: {
+    question: "Pensez-vous que l’augmentation de la dette publique soit un problème ?",
+    description: DEBT_PUBLIC_DESCRIPTION
   }
 } as const;
 
 export const POLL_DESCRIPTIONS: Record<string, string> = {
-  "11111111-1111-4111-8111-111111111111": MAIN_THEME_POLL_CONTENT.societe.description,
-  "11111111-1111-4111-8111-111111111112": MAIN_THEME_POLL_CONTENT.politique.description,
-  "11111111-1111-4111-8111-111111111113": MAIN_THEME_POLL_CONTENT.economie.description,
+  "11111111-1111-4111-8111-111111111111": POLL_CONTENT.taxeZucman.description,
+  "11111111-1111-4111-8111-111111111112": POLL_CONTENT.peineIneligibilite.description,
+  "5f63845b-fa0d-4d44-a4c0-e16ec9ee67b0": POLL_CONTENT.dettePublique.description,
   "11111111-1111-4111-8111-111111111114": "L’identification des contenus politiques sponsorisés vise à rendre plus lisibles les acteurs qui financent la diffusion d’un message. Une telle obligation pourrait améliorer la transparence du débat public, tout en posant des questions de périmètre, de contrôle et de traitement uniforme entre plateformes.",
   "11111111-1111-4111-8111-111111111115": "Les grands événements sportifs génèrent des déplacements, des constructions et des consommations importantes. Un bilan carbone certifié permettrait de comparer les engagements aux résultats observés. L’enjeu porte sur la fiabilité de la mesure, son coût et son influence réelle sur l’organisation des événements.",
   "11111111-1111-4111-8111-111111111116": "Les référendums locaux peuvent associer directement les habitants aux projets qui transforment leur territoire. Simplifier leur déclenchement renforcerait cette participation, mais suppose de définir des seuils, une information contradictoire et une articulation claire avec la responsabilité des élus.",

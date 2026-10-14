@@ -1,11 +1,12 @@
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { MarkdownContent } from "@/components/MarkdownContent";
 import { STAMIO_CORE_COLORS, fontFamilySemibold, palette, radius } from "@/lib/design";
 
 type Props = {
   summary: string;
   editorial: string;
+  editorialContent?: ReactNode;
   compact: boolean;
   expanded: boolean;
   onExpandedChange: (expanded: boolean) => void;
@@ -47,7 +48,7 @@ const webSummaryStyle: CSSProperties = {
   width: "100%"
 };
 
-export function QuestionBrief({ summary, editorial, compact, expanded, onExpandedChange }: Props) {
+export function QuestionBrief({ summary, editorial, editorialContent, compact, expanded, onExpandedChange }: Props) {
   const renderEditorial = Platform.OS === "web" || expanded;
 
   return (
@@ -88,7 +89,7 @@ export function QuestionBrief({ summary, editorial, compact, expanded, onExpande
         <View style={StyleSheet.flatten([styles.editorial, compact && styles.editorialCompact, Platform.OS === "web" && !expanded && styles.editorialCollapsed])}>
           <View pointerEvents="none" style={StyleSheet.flatten([styles.sectionRail, styles.editorialRail, compact && styles.sectionRailCompact])} />
           <Text style={styles.editorialKicker}>Enjeux</Text>
-          <MarkdownContent value={editorial} compact />
+          {editorialContent ?? <MarkdownContent value={editorial} compact />}
         </View>
       ) : null}
     </View>

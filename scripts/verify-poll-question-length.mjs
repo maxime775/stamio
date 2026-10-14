@@ -42,15 +42,18 @@ assert.ok(renderedBlocks.at(-1)?.text?.endsWith("x"), "the Markdown renderer mus
 
 const apiSource = read("lib/api.ts");
 const pollPageSource = read("app/poll/[pollId].tsx");
+const questionBriefSource = read("components/QuestionBrief.tsx");
 const markdownSource = read("components/MarkdownContent.tsx");
 const adminSource = read("app/admin/index.tsx");
 const migrationSource = read("supabase/migrations/20260824120000_increase_poll_question_text_limit.sql");
 
 assert.match(apiSource, /p_description:\s*input\.description/);
 assert.equal((apiSource.match(/validatePollDescription\(input\.description\)/g) ?? []).length, 2);
-assert.match(pollPageSource, /<MarkdownContent value=\{poll\.description/);
+assert.match(pollPageSource, /const editorial = poll \? poll\.description \?\? getPollDescription\(poll\.id\) : ""/);
+assert.match(pollPageSource, /<QuestionBrief[\s\S]*?editorial=\{editorial\}/);
+assert.match(questionBriefSource, /editorialContent \?\? <MarkdownContent value=\{editorial\} compact \/>/);
 assert.doesNotMatch(
-  `${apiSource}\n${pollPageSource}\n${markdownSource}\n${adminSource}`,
+  `${apiSource}\n${pollPageSource}\n${questionBriefSource}\n${markdownSource}\n${adminSource}`,
   /(?:description|question)[^\n]{0,100}(?:slice\s*\(\s*0\s*,\s*4_?000|substring\s*\(|truncate\s*\()/i,
   "the question flow must not silently truncate content"
 );

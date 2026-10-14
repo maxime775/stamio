@@ -1,8 +1,8 @@
 insert into public.polls (id, question, description, status, theme, featured, trend_label, closes_at)
 values
-  ('11111111-1111-4111-8111-111111111111', 'Êtes-vous pour ou contre la taxe Zucman ?', 'Le débat sur la taxe Zucman porte sur la fiscalité des patrimoines les plus élevés, l’équité devant l’impôt et le rendement attendu d’un tel dispositif. Il interroge aussi ses effets possibles sur l’investissement, la localisation des capitaux et le financement de l’économie.', 'open', 'societe', true, 'Fiscalité', now() + interval '4 days'),
+  ('11111111-1111-4111-8111-111111111111', 'Êtes-vous pour ou contre la taxe Zucman ?', 'Le débat sur la taxe Zucman porte sur la fiscalité des patrimoines les plus élevés, l’équité devant l’impôt et le rendement attendu d’un tel dispositif. Il interroge aussi ses effets possibles sur l’investissement, la localisation des capitaux et le financement de l’économie.', 'open', 'economie', true, 'Fiscalité', now() + interval '4 days'),
   ('11111111-1111-4111-8111-111111111112', 'Pensez-vous qu’une peine d’inéligibilité confirmée par la cour d’appel de Paris à l’encontre de Marine Le Pen constituerait une entrave au fonctionnement démocratique ?', 'Le débat porte sur les effets qu’aurait une éventuelle confirmation en appel d’une peine d’inéligibilité sur l’application de la décision judiciaire, la compétition électorale et le fonctionnement démocratique. La question reste prospective et ne préjuge ni de la décision à venir ni de ses motifs.', 'open', 'politique', true, 'Justice', now() + interval '3 days 8 hours'),
-  ('11111111-1111-4111-8111-111111111113', 'Pensez-vous que l’augmentation de la dette publique est un problème ?', 'Le débat sur l’augmentation de la dette publique porte sur sa soutenabilité, la charge d’intérêts et les marges de manœuvre dont disposent les pouvoirs publics. Son appréciation dépend notamment du niveau des taux d’intérêt, de la croissance et de l’usage des dépenses financées.', 'open', 'economie', true, 'Finances publiques', now() + interval '5 days'),
+  ('5f63845b-fa0d-4d44-a4c0-e16ec9ee67b0', 'Pensez-vous que l’augmentation de la dette publique soit un problème ?', 'La dette publique française atteint 119 % du PIB au deuxième trimestre 2026. Pour apprécier cette hausse, l’édito met en regard l’endettement, l’investissement public brut et net, l’usure du capital ainsi que l’évolution des différentes catégories d’actifs publics.', 'open', 'economie', true, 'Finances publiques', now() + interval '5 days'),
   ('11111111-1111-4111-8111-111111111114', 'Les plateformes sociales devraient-elles afficher l’origine des contenus politiques sponsorisés ?', 'L’identification des contenus politiques sponsorisés vise à rendre plus lisibles les acteurs qui financent la diffusion d’un message. Une telle obligation pourrait améliorer la transparence du débat public, tout en posant des questions de périmètre, de contrôle et de traitement uniforme entre plateformes.', 'open', 'societe', true, 'Numérique', now() + interval '2 days 14 hours'),
   ('11111111-1111-4111-8111-111111111115', 'Les grands événements sportifs doivent-ils publier un bilan carbone certifié ?', 'Les grands événements sportifs génèrent des déplacements, des constructions et des consommations importantes. Un bilan carbone certifié permettrait de comparer les engagements aux résultats observés. L’enjeu porte sur la fiabilité de la mesure, son coût et son influence réelle sur l’organisation des événements.', 'open', 'sport', true, 'Responsabilité', now() + interval '4 days 6 hours'),
   ('11111111-1111-4111-8111-111111111116', 'Faut-il simplifier les référendums locaux sur les grands projets publics ?', 'Les référendums locaux peuvent associer directement les habitants aux projets qui transforment leur territoire. Simplifier leur déclenchement renforcerait cette participation, mais suppose de définir des seuils, une information contradictoire et une articulation claire avec la responsabilité des élus.', 'open', 'politique', false, 'Local', now() + interval '3 days'),
@@ -28,7 +28,7 @@ from (
   values
     ('11111111-1111-4111-8111-111111111111'::uuid, '33333333-3333-4333-8333-333333333331'::uuid, 'taxe-zucman'::text),
     ('11111111-1111-4111-8111-111111111112'::uuid, '33333333-3333-4333-8333-333333333332'::uuid, 'peine-ineligibilite-entrave-democratie'::text),
-    ('11111111-1111-4111-8111-111111111113'::uuid, '33333333-3333-4333-8333-333333333333'::uuid, 'dette-publique'::text),
+    ('5f63845b-fa0d-4d44-a4c0-e16ec9ee67b0'::uuid, '4a06579c-4ddc-492c-b841-dd51882c3000'::uuid, 'dette-publique'::text),
     ('11111111-1111-4111-8111-111111111114'::uuid, '33333333-3333-4333-8333-333333333334'::uuid, 'origine-contenus-politiques-sponsorises'::text),
     ('11111111-1111-4111-8111-111111111115'::uuid, '33333333-3333-4333-8333-333333333335'::uuid, 'evenements-sportifs-bilan-carbone'::text),
     ('11111111-1111-4111-8111-111111111116'::uuid, '33333333-3333-4333-8333-333333333336'::uuid, 'referendums-locaux-projets-publics'::text),
@@ -52,7 +52,7 @@ from (
   values
     ('11111111-1111-4111-8111-111111111111'::uuid, '33333333-3333-4333-8333-333333333331'::uuid),
     ('11111111-1111-4111-8111-111111111112'::uuid, '33333333-3333-4333-8333-333333333332'::uuid),
-    ('11111111-1111-4111-8111-111111111113'::uuid, '33333333-3333-4333-8333-333333333333'::uuid),
+    ('5f63845b-fa0d-4d44-a4c0-e16ec9ee67b0'::uuid, '4a06579c-4ddc-492c-b841-dd51882c3000'::uuid),
     ('11111111-1111-4111-8111-111111111114'::uuid, '33333333-3333-4333-8333-333333333334'::uuid),
     ('11111111-1111-4111-8111-111111111115'::uuid, '33333333-3333-4333-8333-333333333335'::uuid),
     ('11111111-1111-4111-8111-111111111116'::uuid, '33333333-3333-4333-8333-333333333336'::uuid),
@@ -71,9 +71,9 @@ values
   ('22222222-2222-4222-8222-222222222224', '11111111-1111-4111-8111-111111111112', 'Oui', 1),
   ('22222222-2222-4222-8222-222222222225', '11111111-1111-4111-8111-111111111112', 'Non', 2),
   ('22222222-2222-4222-8222-222222222226', '11111111-1111-4111-8111-111111111112', 'Ne se prononce pas', 3),
-  ('22222222-2222-4222-8222-222222222227', '11111111-1111-4111-8111-111111111113', 'Oui', 1),
-  ('22222222-2222-4222-8222-222222222228', '11111111-1111-4111-8111-111111111113', 'Non', 2),
-  ('22222222-2222-4222-8222-222222222229', '11111111-1111-4111-8111-111111111113', 'Ne se prononce pas', 3),
+  ('22222222-2222-4222-8222-222222222227', '5f63845b-fa0d-4d44-a4c0-e16ec9ee67b0', 'Oui', 1),
+  ('22222222-2222-4222-8222-222222222228', '5f63845b-fa0d-4d44-a4c0-e16ec9ee67b0', 'Non', 2),
+  ('22222222-2222-4222-8222-222222222229', '5f63845b-fa0d-4d44-a4c0-e16ec9ee67b0', 'Ne se prononce pas', 3),
   ('22222222-2222-4222-8222-222222222230', '11111111-1111-4111-8111-111111111114', 'Oui', 1),
   ('22222222-2222-4222-8222-222222222231', '11111111-1111-4111-8111-111111111114', 'Seulement en période électorale', 2),
   ('22222222-2222-4222-8222-222222222232', '11111111-1111-4111-8111-111111111114', 'Non', 3),
@@ -97,4 +97,16 @@ values
   ('22222222-2222-4222-8222-222222222250', '11111111-1111-4111-8111-111111111120', 'Non', 3)
 on conflict (id) do update
 set label = excluded.label,
+    position = excluded.position;
+
+insert into public.poll_resources (id, poll_id, title, url, resource_type, description, position)
+values
+  ('55555555-5555-4555-8555-555555555531', '5f63845b-fa0d-4d44-a4c0-e16ec9ee67b0', 'Dette publique au deuxième trimestre 2026', 'https://www.insee.fr/fr/statistiques/9053525', 'report', 'Dette publique au sens de Maastricht et ratio de dette rapporté au PIB.', 1),
+  ('55555555-5555-4555-8555-555555555532', '5f63845b-fa0d-4d44-a4c0-e16ec9ee67b0', 'Formation brute de capital fixe, capital fixe et consommation de capital fixe', 'https://www.insee.fr/fr/statistiques/8988825?sommaire=8988934', 'report', 'Définitions et tableaux des comptes nationaux annuels en base 2020.', 2),
+  ('55555555-5555-4555-8555-555555555533', '5f63845b-fa0d-4d44-a4c0-e16ec9ee67b0', 'Patrimoine national par secteur institutionnel et grand type d’actif', 'https://www.insee.fr/fr/statistiques/2830290', 'report', 'Patrimoine des administrations publiques et ventilation par grandes catégories d’actifs.', 3)
+on conflict (id) do update
+set title = excluded.title,
+    url = excluded.url,
+    resource_type = excluded.resource_type,
+    description = excluded.description,
     position = excluded.position;

@@ -20,6 +20,7 @@ import { IntrinsicEditorialSplit } from "@/components/IntrinsicEditorialSplit";
 import { NonBreakingFinalPunctuation } from "@/components/NonBreakingFinalPunctuation";
 import { QuestionShareMenu } from "@/components/QuestionShareMenu";
 import { QuestionBrief } from "@/components/QuestionBrief";
+import { DebtPublicEditorial } from "@/components/DebtPublicEditorial";
 import { siteContainerStyle } from "@/components/SiteContainer";
 import { useAuth } from "@/components/AuthProvider";
 import { fetchPoll, getCachedPoll, getCachedResults, getCachedResultsHistory, getResults, getResultsHistory, getUserPollParticipation, resolveLegacyPollUrl } from "@/lib/api";
@@ -30,6 +31,7 @@ import type { Poll, PollHistoryPoint, PollResource, PollResult, VoteStatus } fro
 import { getHistoricalResultPath, getQuestionPath } from "@/lib/publicPollUrls";
 import { canShowPublicResults, getTotalVotes } from "@/lib/publicResults";
 import { getQuestionBrief } from "@/lib/questionBriefs";
+import { DEBT_PUBLIC_SERIES_SLUG } from "@/lib/debtPublicEditorial";
 import { splitFinalFrenchPunctuation } from "@/lib/typography";
 
 export default function LegacyPollRoute() {
@@ -374,6 +376,7 @@ export function PollScreen({
                       <QuestionBrief
                         summary={questionBrief}
                         editorial={editorial}
+                        editorialContent={poll.series_slug === DEBT_PUBLIC_SERIES_SLUG ? <DebtPublicEditorial compact={compact} /> : undefined}
                         compact={compact}
                         expanded={briefExpanded}
                         onExpandedChange={setBriefExpanded}

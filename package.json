@@ -29,6 +29,8 @@
     "test:public-question-urls": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify-public-question-urls.mjs",
     "test:question-seo": "node scripts/verify-question-seo.mjs",
     "test:question-sharing": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify-question-sharing.mjs",
+    "test:debt-public-editorial": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify-debt-public-editorial.mjs",
+    "test:debt-public-layout": "node scripts/verify-debt-public-layout.mjs",
     "test:passkey": "node scripts/verify-passkey-flow.mjs",
     "test:passkey-reliability": "node scripts/verify-passkey-reliability.mjs",
     "test:passkey-first-attempt": "node scripts/verify-passkey-first-attempt.mjs",

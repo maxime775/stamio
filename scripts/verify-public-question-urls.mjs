@@ -31,11 +31,6 @@ const productionSeries = [
     slug: "peine-ineligibilite-entrave-democratie"
   },
   {
-    seriesId: "cd21b620-764b-4713-b707-2a05363103bb",
-    question: "Pensez-vous que l’augmentation de la dette publique est un problème ?",
-    slug: "dette-publique"
-  },
-  {
     seriesId: "cd91e59b-e5a5-4f51-b803-d744dc7c87bc",
     question: "Pensez-vous que la France doive sortir complétement du nucléaire ?",
     slug: "sortie-nucleaire-france"
@@ -167,19 +162,9 @@ const productionWaves = [
     archived: false
   },
   {
-    id: "11111111-1111-4111-8111-111111111113",
+    id: "c4a4dd08-9858-4207-bcd4-f5af68b0da63",
     series_id: productionSeries[2].seriesId,
     series_slug: productionSeries[2].slug,
-    wave_number: 1,
-    status: "open",
-    closes_at: "2026-08-12T20:29:55.850Z",
-    show_in_results: false,
-    archived: false
-  },
-  {
-    id: "c4a4dd08-9858-4207-bcd4-f5af68b0da63",
-    series_id: productionSeries[3].seriesId,
-    series_slug: productionSeries[3].slug,
     wave_number: 1,
     status: "closed",
     closes_at: "2026-08-12T20:29:40.406Z",
@@ -188,8 +173,8 @@ const productionWaves = [
   },
   {
     id: "89fe1044-340b-4c0b-8c55-96fba7eb5f49",
-    series_id: productionSeries[3].seriesId,
-    series_slug: productionSeries[3].slug,
+    series_id: productionSeries[2].seriesId,
+    series_slug: productionSeries[2].slug,
     wave_number: 2,
     status: "open",
     closes_at: "2026-08-12T20:30:53.853Z",
@@ -206,9 +191,24 @@ assert.equal(resolveLegacyPollPath(productionWaves, productionWaves[0].id, now),
 assert.equal(resolveLegacyPollPath(productionWaves, productionWaves[1].id, now), "/question/peine-ineligibilite-entrave-democratie");
 for (const wave of productionWaves.slice(2)) assert.equal(resolveLegacyPollPath(productionWaves, wave.id, now), null);
 
+const localDebtWave = {
+  id: "5f63845b-fa0d-4d44-a4c0-e16ec9ee67b0",
+  series_id: "4a06579c-4ddc-492c-b841-dd51882c3000",
+  series_slug: "dette-publique",
+  wave_number: 1,
+  status: "open",
+  closes_at: "2026-09-30T20:00:00.000Z",
+  show_in_results: false,
+  archived: false
+};
+assert.equal(resolvePublicQuestionPath([localDebtWave], "dette-publique", now), "/question/dette-publique");
+
 const seed = read("supabase/seed.sql");
-assert.match(seed, /11111111-1111-4111-8111-111111111113[\s\S]*33333333-3333-4333-8333-333333333333[\s\S]*dette-publique/);
+assert.match(seed, /5f63845b-fa0d-4d44-a4c0-e16ec9ee67b0[\s\S]*4a06579c-4ddc-492c-b841-dd51882c3000[\s\S]*dette-publique/);
+assert.ok(!seed.includes("11111111-1111-4111-8111-111111111113"));
+assert.ok(!seed.includes("33333333-3333-4333-8333-333333333333"));
 assert.ok(!seed.includes("dette-publique-probleme"));
+assert.match(seed, /Pensez-vous que l’augmentation de la dette publique soit un problème \?'[\s\S]*'open', 'economie'/);
 
 const migration = read("supabase/migrations/20260825120000_public_poll_series_slugs.sql");
 assert.match(migration, /alter table public\.poll_series[\s\S]*add column if not exists slug text/);
@@ -271,6 +271,7 @@ const questionEntries = [...sitemap.matchAll(/<loc>https:\/\/stamio\.fr(\/questi
 assert.deepEqual(questionEntries, [
   "/question/taxe-zucman",
   "/question/peine-ineligibilite-entrave-democratie",
+  "/question/dette-publique",
   "/question/la-fifa-est-elle-corrompue",
   "/question/pensez-vous-que-lintelligence-artificielle-menace-votre-emploi"
 ]);

@@ -26,7 +26,7 @@ const EDITORIAL_SLUG_OVERRIDES = new Map<string, string>([
     "peine-ineligibilite-entrave-democratie"
   ],
   [
-    normalizeQuestionKey("Pensez-vous que l’augmentation de la dette publique est un problème ?"),
+    normalizeQuestionKey("Pensez-vous que l’augmentation de la dette publique soit un problème ?"),
     "dette-publique"
   ],
   [
