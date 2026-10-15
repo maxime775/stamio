@@ -100,6 +100,8 @@ async function inspectViewport(name, viewport) {
   await page.getByRole("button", { name: "Lire l’édito complet" }).click();
   await page.locator("#debt-investment-chart").waitFor();
   await page.locator("#debt-assets-chart").waitFor();
+  await page.locator("#debt-assets-breakdown-chart").waitFor();
+  await page.locator("#debt-gdp-chart").waitFor();
   await page.evaluate(() => document.fonts.ready);
 
   assert.equal(await page.locator("h1").count(), 1);
@@ -109,9 +111,18 @@ async function inspectViewport(name, viewport) {
   assert.ok((await page.locator('meta[name="description"]').getAttribute("content"))?.includes("dette publique"));
   assert.equal(await page.getByText("Économie", { exact: true }).count(), 1);
   assert.equal(await page.getByText("Les ressources utiles", { exact: true }).count(), 1);
+  assert.ok(await page.getByText("Votre réponse", { exact: true }).count() >= 1);
+  assert.ok(await page.getByText("Évolution du vote", { exact: true }).count() >= 1);
+  assert.ok(await page.getByText("Résultats dans le temps", { exact: true }).count() >= 1);
+  assert.ok(await page.getByText("Ouvrez la discussion", { exact: true }).count() >= 1);
+  assert.ok(await page.getByText("votes", { exact: true }).count() >= 1);
+  for (const resource of resources) assert.equal(await page.getByText(resource.title, { exact: true }).count(), 1, `${name}: ressource absente ${resource.title}`);
 
   const lineChart = page.locator("#debt-investment-chart");
   const barChart = page.locator("#debt-assets-chart");
+  const overviewChart = page.locator("#debt-assets-overview-chart");
+  const breakdownChart = page.locator("#debt-assets-breakdown-chart");
+  const debtChart = page.locator("#debt-gdp-chart");
   const geometry = await page.evaluate(() => {
     const rect = (element) => { const value = element.getBoundingClientRect(); return { x: value.x, y: value.y, width: value.width, height: value.height, right: value.right }; };
     return {
@@ -119,11 +130,13 @@ async function inspectViewport(name, viewport) {
       bodyScrollWidth: document.documentElement.scrollWidth,
       line: rect(document.querySelector("#debt-investment-chart")),
       bars: rect(document.querySelector("#debt-assets-chart")),
+      breakdown: rect(document.querySelector("#debt-assets-breakdown-chart")),
+      debt: rect(document.querySelector("#debt-gdp-chart")),
       context: rect(document.querySelector("#poll-context"))
     };
   });
   assert.ok(geometry.bodyScrollWidth <= geometry.viewportWidth + 1, `${name}: aucun débordement horizontal`);
-  for (const chart of [geometry.line, geometry.bars]) {
+  for (const chart of [geometry.line, geometry.bars, geometry.breakdown, geometry.debt]) {
     assert.ok(chart.width >= Math.min(300, viewport.width - 32), `${name}: graphique trop étroit`);
     assert.ok(chart.right <= geometry.viewportWidth + 1, `${name}: graphique hors viewport`);
     assert.ok(chart.height > 300, `${name}: graphique tronqué`);
@@ -151,13 +164,14 @@ async function inspectViewport(name, viewport) {
     await tooltip.waitFor().catch((error) => { throw new Error(`${name}: tooltip courbes absent pour ${sample.year}`, { cause: error }); });
     const text = await tooltip.innerText();
     assert.match(text, new RegExp(sample.year));
-    for (const label of ["FBCF nominale", "FBCF volume estimée par actif", "Indice FNCF nominale", "Indice FNCF volume estimée"]) assert.ok(text.includes(label), `${name}: libellé tooltip manquant ${label}`);
+    for (const label of ["FBCF nominale", "FBCF volume estimé", "FNCF nominale", "FNCF volume estimé"]) assert.ok(text.includes(label), `${name}: libellé tooltip manquant ${label}`);
     for (const value of sample.values) assert.ok(text.includes(value), `${name}: valeur tooltip manquante ${value}`);
   }
 
   const barSvg = barChart.locator("svg").first();
   const barBox = await barSvg.boundingBox();
   assert.ok(barBox);
+  assert.equal(await overviewChart.locator('rect[fill^="url(#debt-overview-"]').count(), 4, `${name}: quatre barres rayées attendues au niveau 1`);
   const barPointer = barSvg.locator("xpath=following-sibling::div[1]");
   const machinesX = 39 + (1.5 / 4) * Math.max(1, barBox.width - 55);
   await activatePointer(barPointer, { x: machinesX, y: barBox.height * 0.42 }, touchMode);
@@ -166,8 +180,33 @@ async function inspectViewport(name, viewport) {
   const barTooltipText = await barTooltip.innerText();
   for (const expected of ["Machines et équipements", "1996/2013", "+31,1 %", "2013/2025", "-5,8 %"]) assert.ok(barTooltipText.includes(expected), `${name}: tooltip stocks manquant ${expected}`);
 
+  const breakdownSvg = breakdownChart.locator("svg").first();
+  const breakdownBox = await breakdownSvg.boundingBox();
+  assert.ok(breakdownBox);
+  assert.equal(await breakdownChart.locator('rect[fill^="url(#debt-breakdown-"]').count(), 10, `${name}: dix barres rayées attendues au niveau 2`);
+  assert.ok(breakdownBox.height <= (viewport.width <= 430 ? 552 : 512), `${name}: surplus vertical du niveau 2`);
+  const breakdownPointer = breakdownSvg.locator("xpath=following-sibling::div[1]");
+  const breakdownY = name === "mobile-390" ? 292 : touchMode ? 270 : 246;
+  await activatePointer(breakdownPointer, { x: Math.min(180, breakdownBox.width * 0.42), y: breakdownY }, touchMode);
+  const breakdownTooltip = breakdownChart.locator("#editorial-chart-tooltip");
+  await breakdownTooltip.waitFor().catch((error) => { throw new Error(`${name}: tooltip décomposition absent`, { cause: error }); });
+  const breakdownTooltipText = await breakdownTooltip.innerText();
+  for (const expected of ["Autres machines et équipements", "1996/2013", "+0,8 %", "2013/2025", "-1,4 %"]) assert.ok(breakdownTooltipText.includes(expected), `${name}: tooltip décomposition manquant ${expected}; obtenu ${JSON.stringify(breakdownTooltipText)}`);
+
+  const debtSvg = debtChart.locator("svg").first();
+  const debtBox = await debtSvg.boundingBox();
+  assert.ok(debtBox);
+  const debtPointer = debtSvg.locator("xpath=following-sibling::div[1]");
+  await activatePointer(debtPointer, { x: debtBox.width - 18, y: debtBox.height * 0.45 }, touchMode);
+  const debtTooltip = debtChart.locator("#editorial-chart-tooltip");
+  await debtTooltip.waitFor().catch((error) => { throw new Error(`${name}: tooltip dette/PIB absent`, { cause: error }); });
+  const debtTooltipText = await debtTooltip.innerText();
+  for (const expected of ["2025", "France", "116,8 %", "Japon", "197,5 %", "États-Unis", "125,9 %"]) assert.ok(debtTooltipText.includes(expected), `${name}: tooltip dette/PIB manquant ${expected}`);
+
   await lineChart.screenshot({ path: join(evidenceDir, `${name}-line-chart.png`) });
-  await barChart.screenshot({ path: join(evidenceDir, `${name}-bar-chart.png`) });
+  await overviewChart.screenshot({ path: join(evidenceDir, `${name}-bar-chart.png`) });
+  await breakdownChart.screenshot({ path: join(evidenceDir, `${name}-breakdown-chart.png`) });
+  await debtChart.screenshot({ path: join(evidenceDir, `${name}-debt-gdp-chart.png`) });
   await page.screenshot({ path: join(evidenceDir, `${name}.png`), fullPage: true });
   reports.push({ name, geometry });
   await context.close();
