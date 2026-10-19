@@ -1,5 +1,5 @@
 import { memo, useState } from "react";
-import { Platform, StyleSheet, Text, View, type GestureResponderEvent, type ViewProps } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View, type GestureResponderEvent, type ViewProps } from "react-native";
 import Svg, { Circle, Defs, G, Line, Path, Pattern, Rect, Text as SvgText, TSpan } from "react-native-svg";
 import { fontFamily, fontFamilyMedium, fontFamilySemibold, palette, radius, STAMIO_CORE_COLORS, STAMIO_GLOBAL_UI_COLORS } from "@/lib/design";
 import {
@@ -9,6 +9,7 @@ import {
   DEBT_ASSET_STOCK_SERIES,
   DEBT_GDP_SERIES,
   DEBT_GDP_YEARS,
+  FRANCE_DEBT_GDP_Q2_2026,
   DEBT_INVESTMENT_SERIES,
   DEBT_INVESTMENT_YEARS,
   type DebtAssetFamily,
@@ -29,14 +30,21 @@ const FBCF_COLOR = STAMIO_GLOBAL_UI_COLORS.petroleumBlue;
 const FNCF_COLOR = STAMIO_CORE_COLORS.editorialAmber;
 const TOOLTIP_ESTIMATED_WIDTH = 230;
 const ASSET_FAMILIES: readonly DebtAssetFamily[] = ["constructions", "equipment", "weapons", "intellectual-property"];
+const FRANCE_DEBT_COLOR = "#D0CCD0";
 const DEBT_SERIES_COLORS = [
-  STAMIO_GLOBAL_UI_COLORS.petroleumBlue,
+  FRANCE_DEBT_COLOR,
   STAMIO_CORE_COLORS.editorialAmber,
   LEGACY_THEME_COLORS.societe,
   LEGACY_THEME_COLORS.sport,
   RESERVE_THEME_COLORS.international,
   RESERVE_THEME_COLORS.science,
   RESERVE_THEME_COLORS.sante
+] as const;
+// Eurostat gov_10q_ggdebt (Q.PC_GDP.S13.GD), provisional observations for 2026-Q1.
+const DEBT_GDP_Q1_2026 = [
+  { key: "italy", label: "Italie", value: 138.9 },
+  { key: "spain", label: "Espagne", value: 101.6 },
+  { key: "portugal", label: "Portugal", value: 91.0 }
 ] as const;
 
 export const DebtInvestmentLineChart = memo(function DebtInvestmentLineChart({ compact }: { compact: boolean }) {
@@ -422,40 +430,81 @@ function assetPatternUrl(prefix: string, family: DebtAssetFamily) {
 
 export const DebtGdpLineChart = memo(function DebtGdpLineChart({ compact }: { compact: boolean }) {
   const [width, setWidth] = useState(720);
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [activePeriod, setActivePeriod] = useState<number | "q1-2026" | "france-q2-2026" | null>(null);
+  const [highlightedSeriesKey, setHighlightedSeriesKey] = useState<string | null>(null);
   const chartHeight = compact ? 334 : 374;
   const pad = { left: 43, right: 14, top: 16, bottom: 34 };
   const plotWidth = Math.max(1, width - pad.left - pad.right);
+  const quarterPointX = width - pad.right - 3;
+  const annualPlotWidth = Math.max(1, plotWidth - (compact ? 72 : 90));
+  const q1PointX = pad.left + annualPlotWidth + (quarterPointX - pad.left - annualPlotWidth) * 0.5;
   const plotHeight = Math.max(1, chartHeight - pad.top - pad.bottom);
-  const xForIndex = (index: number) => pad.left + (index / Math.max(1, DEBT_GDP_YEARS.length - 1)) * plotWidth;
+  const xForIndex = (index: number) => pad.left + (index / Math.max(1, DEBT_GDP_YEARS.length - 1)) * annualPlotWidth;
   const yFor = (value: number) => pad.top + plotHeight - (Math.min(260, Math.max(0, value)) / 260) * plotHeight;
-  const activeX = activeIndex === null ? null : xForIndex(activeIndex);
+  const activeX = activePeriod === null
+    ? null
+    : activePeriod === "france-q2-2026"
+      ? quarterPointX
+      : activePeriod === "q1-2026"
+        ? q1PointX
+        : xForIndex(activePeriod);
   const xTicks = compact ? [0, 6, 12, 18, 25] : [0, 4, 8, 12, 16, 20, 25];
-  const tooltipRows: ChartTooltipRow[] = activeIndex === null ? [] : DEBT_GDP_SERIES.map((series, index) => ({
-    key: series.key,
-    label: series.label,
-    value: formatDebtPercent(series.values[activeIndex]),
-    color: DEBT_SERIES_COLORS[index]
-  }));
+  const tooltipRows: ChartTooltipRow[] = activePeriod === null
+    ? []
+    : activePeriod === "france-q2-2026"
+      ? [{ key: "france-q2-2026", label: "France", value: formatDebtPercent(FRANCE_DEBT_GDP_Q2_2026.value), color: DEBT_SERIES_COLORS[0] }]
+      : activePeriod === "q1-2026"
+        ? DEBT_GDP_Q1_2026.map((point) => ({
+            key: `${point.key}-q1-2026`,
+            label: point.label,
+            value: formatDebtPercent(point.value),
+            color: DEBT_SERIES_COLORS[DEBT_GDP_SERIES.findIndex((series) => series.key === point.key)]
+          }))
+        : DEBT_GDP_SERIES.map((series, index) => ({
+            key: series.key,
+            label: series.label,
+            value: formatDebtPercent(series.values[activePeriod]),
+            color: DEBT_SERIES_COLORS[index]
+          }));
+
+  function seriesOpacity(seriesKey: string) {
+    if (highlightedSeriesKey === null) return seriesKey === "france" ? 1 : 0.82;
+    return highlightedSeriesKey === seriesKey ? 1 : 0.16;
+  }
+
+  function seriesStrokeWidth(seriesKey: string) {
+    if (highlightedSeriesKey === seriesKey) return 3.2;
+    return seriesKey === "france" ? 2.7 : 1.8;
+  }
 
   function selectAt(locationX: number, locationY: number) {
     if (locationX < pad.left || locationX > width - pad.right || locationY < pad.top || locationY > chartHeight - pad.bottom) {
-      setActiveIndex(null);
+      setActivePeriod(null);
       return;
     }
-    const ratio = Math.min(1, Math.max(0, (locationX - pad.left) / plotWidth));
-    setActiveIndex(Math.round(ratio * (DEBT_GDP_YEARS.length - 1)));
+    const annualThreshold = (xForIndex(DEBT_GDP_YEARS.length - 1) + q1PointX) / 2;
+    const q2Threshold = (q1PointX + quarterPointX) / 2;
+    if (locationX >= q2Threshold) {
+      setActivePeriod("france-q2-2026");
+      return;
+    }
+    if (locationX >= annualThreshold) {
+      setActivePeriod("q1-2026");
+      return;
+    }
+    const ratio = Math.min(1, Math.max(0, (locationX - pad.left) / annualPlotWidth));
+    setActivePeriod(Math.round(ratio * (DEBT_GDP_YEARS.length - 1)));
   }
 
-  const pointerProps = getPointerProps(selectAt, () => setActiveIndex(null));
+  const pointerProps = getPointerProps(selectAt, () => setActivePeriod(null));
 
   return (
     <ChartFrame
       nativeID="debt-gdp-chart"
       title="Dette publique rapportée au PIB"
-      subtitle="Passifs financiers bruts des administrations publiques — 2000–2025"
+      subtitle="Dette brute des administrations publiques — annuel 2000–2025 · 2026 : points trimestriels disponibles"
       hint={Platform.OS === "web" ? "Survolez les courbes" : "Touchez les courbes"}
-      accessibilityLabel="Graphique des passifs financiers bruts des administrations publiques en pourcentage du PIB de 2000 à 2025 pour sept pays"
+      accessibilityLabel="Graphique de la dette brute des administrations publiques en pourcentage du PIB de 2000 à 2025 pour sept pays, avec un point distinct pour la France au deuxième trimestre 2026"
     >
       <View style={StyleSheet.flatten([styles.chartShell, { height: chartHeight }])} onLayout={(event) => setWidth(Math.max(240, Math.floor(event.nativeEvent.layout.width)))}>
         <Svg width="100%" height={chartHeight} viewBox={`0 0 ${width} ${chartHeight}`}>
@@ -479,39 +528,108 @@ export const DebtGdpLineChart = memo(function DebtGdpLineChart({ compact }: { co
             </SvgText>
           ))}
           {DEBT_GDP_SERIES.map((series, seriesIndex) => {
-            const path = series.values.map((value, index) => `${index === 0 ? "M" : "L"}${xForIndex(index)},${yFor(value)}`).join(" ");
+            const path = series.values.reduce<string[]>((segments, value, index) => {
+              if (value === null) return segments;
+              const previousValue = index > 0 ? series.values[index - 1] : null;
+              segments.push(`${index === 0 || previousValue === null ? "M" : "L"}${xForIndex(index)},${yFor(value)}`);
+              return segments;
+            }, []).join(" ");
             return (
               <Path
                 key={series.key}
                 d={path}
                 fill="none"
                 stroke={DEBT_SERIES_COLORS[seriesIndex]}
-                strokeWidth={series.key === "france" ? 2.7 : 1.8}
+                strokeWidth={seriesStrokeWidth(series.key)}
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                opacity={series.key === "france" ? 1 : 0.82}
+                opacity={seriesOpacity(series.key)}
               />
             );
           })}
+          {DEBT_GDP_Q1_2026.map((point) => {
+            const seriesIndex = DEBT_GDP_SERIES.findIndex((series) => series.key === point.key);
+            const annualValue = DEBT_GDP_SERIES[seriesIndex].values.at(-1);
+            if (annualValue === null || annualValue === undefined) return null;
+            return (
+              <G key={`${point.key}-q1-2026`} opacity={seriesOpacity(point.key)}>
+                <Line
+                  x1={xForIndex(DEBT_GDP_YEARS.length - 1)}
+                  x2={q1PointX}
+                  y1={yFor(annualValue)}
+                  y2={yFor(point.value)}
+                  stroke={DEBT_SERIES_COLORS[seriesIndex]}
+                  strokeWidth={highlightedSeriesKey === point.key ? 2.8 : 1.8}
+                  strokeDasharray="4 4"
+                />
+                <Circle cx={q1PointX} cy={yFor(point.value)} r={4.1} fill={palette.surface} stroke={DEBT_SERIES_COLORS[seriesIndex]} strokeWidth={2.2} />
+              </G>
+            );
+          })}
+          <Line
+            x1={xForIndex(DEBT_GDP_YEARS.length - 1)}
+            x2={quarterPointX}
+            y1={yFor(DEBT_GDP_SERIES[0].values[DEBT_GDP_YEARS.length - 1])}
+            y2={yFor(FRANCE_DEBT_GDP_Q2_2026.value)}
+            stroke={DEBT_SERIES_COLORS[0]}
+            strokeWidth={highlightedSeriesKey === "france" ? 2.8 : 2.2}
+            strokeDasharray="4 4"
+            opacity={seriesOpacity("france")}
+          />
+          <Circle
+            cx={quarterPointX}
+            cy={yFor(FRANCE_DEBT_GDP_Q2_2026.value)}
+            r={4.4}
+            fill={palette.surface}
+            stroke={DEBT_SERIES_COLORS[0]}
+            strokeWidth={2.4}
+            opacity={seriesOpacity("france")}
+          />
+          <SvgText x={q1PointX} y={chartHeight - 10} textAnchor="middle" fill={palette.muted} fontFamily={fontFamily} fontSize={9}>T1 2026</SvgText>
+          <SvgText
+            x={quarterPointX}
+            y={chartHeight - 10}
+            textAnchor="end"
+            fill={palette.muted}
+            fontFamily={fontFamily}
+            fontSize={9}
+          >
+            {FRANCE_DEBT_GDP_Q2_2026.label}
+          </SvgText>
           {activeX !== null ? <Line x1={activeX} x2={activeX} y1={pad.top} y2={chartHeight - pad.bottom} stroke="rgba(220,229,255,0.48)" strokeWidth={1} strokeDasharray="4 5" /> : null}
-          {activeIndex !== null ? DEBT_GDP_SERIES.map((series, seriesIndex) => (
-            <Circle key={`${series.key}-active`} cx={activeX ?? 0} cy={yFor(series.values[activeIndex])} r={3.2} fill={DEBT_SERIES_COLORS[seriesIndex]} stroke={palette.surface} strokeWidth={1.3} />
-          )) : null}
+          {typeof activePeriod === "number" ? DEBT_GDP_SERIES.map((series, seriesIndex) => {
+            const value = series.values[activePeriod];
+            return value === null ? null : (
+              <Circle key={`${series.key}-active`} cx={activeX ?? 0} cy={yFor(value)} r={3.2} fill={DEBT_SERIES_COLORS[seriesIndex]} stroke={palette.surface} strokeWidth={1.3} />
+            );
+          }) : null}
+          {activePeriod === "france-q2-2026" ? (
+            <Circle cx={quarterPointX} cy={yFor(FRANCE_DEBT_GDP_Q2_2026.value)} r={4.8} fill={DEBT_SERIES_COLORS[0]} stroke={palette.surface} strokeWidth={1.5} />
+          ) : null}
+          {activePeriod === "q1-2026" ? DEBT_GDP_Q1_2026.map((point) => {
+            const seriesIndex = DEBT_GDP_SERIES.findIndex((series) => series.key === point.key);
+            return <Circle key={`${point.key}-q1-active`} cx={q1PointX} cy={yFor(point.value)} r={4.5} fill={DEBT_SERIES_COLORS[seriesIndex]} stroke={palette.surface} strokeWidth={1.5} />;
+          }) : null}
         </Svg>
         <View {...pointerProps} onTouchStart={(event) => selectFromTouch(event, selectAt)} onTouchMove={(event) => selectFromTouch(event, selectAt)} style={styles.pointerLayer} />
-        {activeIndex !== null && activeX !== null ? (
-          <ChartTooltip x={activeX} width={width} heading={String(DEBT_GDP_YEARS[activeIndex])} rows={tooltipRows} />
+        {activePeriod !== null && activeX !== null ? (
+          <ChartTooltip
+            x={activeX}
+            width={width}
+            heading={activePeriod === "france-q2-2026" ? FRANCE_DEBT_GDP_Q2_2026.label : activePeriod === "q1-2026" ? "T1 2026" : String(DEBT_GDP_YEARS[activePeriod])}
+            rows={tooltipRows}
+          />
         ) : null}
       </View>
       <View style={styles.legend}>
         {DEBT_GDP_SERIES.map((series, index) => (
-          <View key={series.key} style={styles.legendItem}>
+          <Pressable key={series.key} onHoverIn={() => setHighlightedSeriesKey(series.key)} onHoverOut={() => setHighlightedSeriesKey(null)} style={styles.legendItem}>
             <View style={StyleSheet.flatten([styles.legendSquare, { backgroundColor: DEBT_SERIES_COLORS[index] }])} />
             <Text style={styles.legendText}>{series.label}</Text>
-          </View>
+          </Pressable>
         ))}
       </View>
-      <Text style={styles.caption}>Source : OCDE, Perspectives économiques n° 119, série GGFLQ. Passifs financiers bruts des administrations publiques, en % du PIB — définition plus large que la dette de Maastricht.</Text>
+      <Text style={styles.caption}>Sources : Eurostat, gov_10dd_edpt1 (France, Italie, Espagne, Portugal — Maastricht/EDP) ; ONS, YEQJ (Royaume-Uni — Maastricht ESA 2010) ; FRED/FMI, USAGGXWDGGDP (États-Unis — % du PIB de l’exercice, 2001–2025, 2025 projection) ; FMI, WEO avril 2026, GGXWDG_NGDP (Japon — dette consolidée à valeur faciale, 2025 estimation) ; Insee (France, T2 2026). Séries annuelles ; conventions légèrement différentes selon les zones.</Text>
     </ChartFrame>
   );
 });
@@ -606,7 +724,8 @@ function formatPercent(value: number) {
   return `${new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "exceptZero" }).format(value * 100)} %`;
 }
 
-function formatDebtPercent(value: number) {
+function formatDebtPercent(value: number | null) {
+  if (value === null) return "n.d.";
   return `${new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value)} %`;
 }
 

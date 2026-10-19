@@ -200,40 +200,79 @@ export const DEBT_GDP_YEARS = [
   2020, 2021, 2022, 2023, 2024, 2025
 ] as const;
 
+export const DEBT_GDP_SOURCE_NOTES = [
+  {
+    countries: ["France", "Italie", "Espagne", "Portugal"],
+    publisher: "Eurostat",
+    dataset: "gov_10dd_edpt1 (A.PC_GDP.S13.GD)",
+    definition: "Dette brute consolidée des administrations publiques au sens de Maastricht/EDP, à la valeur nominale et en fin d’année, en % du PIB ; instruments AF.2, AF.3 et AF.4.",
+    coverage: "2000–2025"
+  },
+  {
+    countries: ["Royaume-Uni"],
+    publisher: "Office for National Statistics",
+    dataset: "YEQJ",
+    definition: "General government gross consolidated debt as a percentage of GDP (Maastricht, ESA 2010), observation annuelle de fin d’année.",
+    coverage: "2000–2025"
+  },
+  {
+    countries: ["États-Unis"],
+    publisher: "FRED / Fonds monétaire international",
+    dataset: "USAGGXWDGGDP",
+    definition: "General government gross debt, en % du PIB de l’exercice budgétaire, fréquence annuelle non corrigée des variations saisonnières.",
+    coverage: "2001–2025 ; 2025 est une projection du FMI"
+  },
+  {
+    countries: ["Japon"],
+    publisher: "Fonds monétaire international",
+    dataset: "WEO avril 2026, GGXWDG_NGDP",
+    definition: "Dette brute consolidée des administrations publiques à la valeur faciale, en % du PIB et en fin d’année ; définition japonaise révisée par le FMI en avril 2026.",
+    coverage: "2000–2025 ; 2025 est une estimation du FMI"
+  }
+] as const;
+
+export const FRANCE_DEBT_GDP_Q2_2026 = {
+  label: "T2 2026",
+  value: 119.0,
+  publisher: "Insee",
+  publication: "Informations rapides n° 239, Dette trimestrielle de Maastricht des administrations publiques",
+  definition: "Dette publique au sens de Maastricht à la fin du deuxième trimestre 2026, en % du PIB. Ce point n’est pas une observation annuelle."
+} as const;
+
 export const DEBT_GDP_SERIES = [
   {
     key: "france",
     label: "France",
-    values: [73.31, 72.55, 76.22, 80.08, 81.82, 83.14, 78.21, 77.30, 83.52, 97.93, 101.31, 103.45, 111.41, 112.65, 120.81, 121.48, 124.99, 124.79, 122.72, 122.72, 144.67, 136.85, 115.50, 116.25, 115.56, 116.75]
+    values: [59.7, 59.3, 61.3, 65.4, 66.9, 68.2, 65.4, 65.5, 69.8, 84.1, 86.3, 88.7, 91.7, 94.6, 96.2, 97.0, 98.1, 98.8, 98.5, 98.2, 114.9, 112.8, 111.4, 109.5, 112.6, 115.6]
   },
   {
     key: "italy",
     label: "Italie",
-    values: [118.15, 116.95, 115.84, 113.61, 115.64, 118.42, 115.37, 110.77, 113.65, 126.39, 124.99, 118.62, 137.23, 144.57, 157.32, 157.78, 154.90, 151.99, 147.04, 154.40, 183.42, 170.35, 145.17, 147.53, 147.92, 148.75]
+    values: [108.7, 108.5, 105.9, 105.1, 104.7, 106.2, 106.3, 103.5, 105.8, 116.1, 118.8, 119.1, 125.9, 131.9, 134.8, 134.8, 134.2, 133.7, 134.2, 133.9, 154.4, 145.8, 138.4, 133.9, 134.7, 137.1]
   },
   {
     key: "spain",
     label: "Espagne",
-    values: [65.49, 60.92, 59.57, 54.92, 53.03, 50.44, 46.04, 42.27, 47.56, 62.65, 67.31, 78.19, 96.70, 110.76, 123.35, 120.30, 120.19, 118.48, 116.80, 119.74, 146.68, 139.30, 113.49, 111.21, 109.04, 106.64]
+    values: [57.8, 54.1, 51.2, 47.7, 45.3, 42.4, 39.0, 35.7, 39.6, 53.1, 60.3, 69.5, 89.6, 100.0, 104.4, 102.5, 102.0, 101.2, 99.8, 97.7, 119.3, 115.7, 109.3, 105.2, 101.6, 100.7]
   },
   {
     key: "portugal",
     label: "Portugal",
-    values: [67.58, 70.12, 72.37, 76.24, 81.10, 84.43, 83.43, 80.90, 85.01, 97.98, 105.78, 110.45, 138.33, 141.70, 151.78, 149.66, 145.38, 144.75, 137.33, 135.54, 156.59, 142.30, 114.25, 103.86, 99.12, 93.40]
+    values: [54.2, 57.4, 60.0, 63.9, 67.1, 72.2, 73.7, 72.7, 75.5, 87.6, 99.9, 114.0, 128.6, 130.8, 132.5, 131.0, 131.2, 126.0, 121.1, 116.1, 134.1, 123.9, 111.2, 96.9, 93.5, 89.7]
   },
   {
     key: "united-kingdom",
     label: "Royaume-Uni",
-    values: [37.55, 34.82, 35.34, 36.64, 39.67, 40.87, 41.89, 42.98, 50.55, 64.47, 75.52, 81.07, 84.09, 84.95, 86.51, 87.34, 87.25, 86.12, 85.58, 84.94, 104.79, 103.45, 97.49, 98.84, 99.87, 102.31]
+    values: [37.5, 34.8, 35.3, 36.6, 39.7, 40.9, 41.9, 43.0, 50.6, 64.5, 75.5, 81.1, 84.1, 84.9, 86.5, 87.3, 87.2, 86.2, 85.7, 85.0, 104.9, 103.4, 97.4, 98.8, 99.9, 102.4]
   },
   {
     key: "japan",
     label: "Japon",
-    values: [127.96, 133.16, 140.83, 149.05, 153.01, 153.20, 151.33, 151.43, 156.82, 175.52, 179.80, 194.17, 202.81, 205.79, 210.26, 212.72, 213.88, 213.37, 216.48, 218.09, 233.87, 232.23, 230.47, 218.13, 205.40, 197.52]
+    values: [118.497727, 126.843393, 134.627309, 140.241884, 148.839213, 153.434511, 152.10211, 150.448499, 153.61769, 172.85836, 178.578865, 190.564071, 197.143796, 201.166293, 203.645329, 200.144753, 202.145185, 203.111168, 203.720561, 206.325917, 228.771105, 222.683591, 227.83119, 220.302098, 214.487076, 206.525122]
   },
   {
     key: "united-states",
     label: "États-Unis",
-    values: [53.20, 53.19, 55.57, 58.69, 66.19, 65.53, 64.29, 64.71, 73.61, 86.82, 95.39, 99.76, 103.40, 104.74, 104.67, 105.17, 107.12, 106.10, 107.36, 108.50, 132.26, 124.79, 119.55, 121.79, 123.43, 125.92]
+    values: [null, 53.485146, 55.859494, 58.956116, 66.437879, 65.77721, 64.530596, 64.948132, 73.844359, 87.071325, 95.651112, 100.02718, 103.667139, 105.014782, 104.941832, 105.442465, 107.405426, 106.402848, 107.653427, 108.784685, 132.551502, 125.047912, 119.145464, 119.962799, 122.269666, 123.886351]
   }
 ] as const;

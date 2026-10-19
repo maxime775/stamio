@@ -197,11 +197,16 @@ async function inspectViewport(name, viewport) {
   const debtBox = await debtSvg.boundingBox();
   assert.ok(debtBox);
   const debtPointer = debtSvg.locator("xpath=following-sibling::div[1]");
-  await activatePointer(debtPointer, { x: debtBox.width - 18, y: debtBox.height * 0.45 }, touchMode);
+  const debtAnnual2025X = debtBox.width - (viewport.width <= 430 ? 56 : 68);
+  await activatePointer(debtPointer, { x: debtAnnual2025X, y: debtBox.height * 0.45 }, touchMode);
   const debtTooltip = debtChart.locator("#editorial-chart-tooltip");
   await debtTooltip.waitFor().catch((error) => { throw new Error(`${name}: tooltip dette/PIB absent`, { cause: error }); });
   const debtTooltipText = await debtTooltip.innerText();
-  for (const expected of ["2025", "France", "116,8 %", "Japon", "197,5 %", "États-Unis", "125,9 %"]) assert.ok(debtTooltipText.includes(expected), `${name}: tooltip dette/PIB manquant ${expected}`);
+  for (const expected of ["2025", "France", "115,6 %", "Japon", "206,5 %", "États-Unis", "123,9 %"]) assert.ok(debtTooltipText.includes(expected), `${name}: tooltip dette/PIB manquant ${expected}`);
+
+  await activatePointer(debtPointer, { x: debtBox.width - 18, y: debtBox.height * 0.45 }, touchMode);
+  const debtQuarterTooltipText = await debtTooltip.innerText();
+  for (const expected of ["T2 2026", "France", "119,0 %"]) assert.ok(debtQuarterTooltipText.includes(expected), `${name}: repère France T2 2026 manquant ${expected}`);
 
   await lineChart.screenshot({ path: join(evidenceDir, `${name}-line-chart.png`) });
   await overviewChart.screenshot({ path: join(evidenceDir, `${name}-bar-chart.png`) });

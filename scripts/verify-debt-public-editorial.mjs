@@ -5,7 +5,9 @@ import {
   DEBT_ASSET_CATEGORIES,
   DEBT_ASSET_STOCK_SERIES,
   DEBT_GDP_SERIES,
+  DEBT_GDP_SOURCE_NOTES,
   DEBT_GDP_YEARS,
+  FRANCE_DEBT_GDP_Q2_2026,
   DEBT_INVESTMENT_SERIES,
   DEBT_INVESTMENT_YEARS,
   DEBT_PUBLIC_QUESTION,
@@ -59,9 +61,21 @@ assert.equal(DEBT_GDP_YEARS[0], 2000);
 assert.equal(DEBT_GDP_YEARS.at(-1), 2025);
 assert.equal(DEBT_GDP_SERIES.length, 7);
 for (const series of DEBT_GDP_SERIES) assert.equal(series.values.length, DEBT_GDP_YEARS.length, `${series.label} doit couvrir 2000-2025`);
-assert.equal(DEBT_GDP_SERIES.find((series) => series.key === "france")?.values.at(-1), 116.75);
-assert.equal(DEBT_GDP_SERIES.find((series) => series.key === "united-states")?.values.at(-1), 125.92);
-assert.equal(DEBT_GDP_SERIES.find((series) => series.key === "japan")?.values[0], 127.96);
+assert.equal(DEBT_GDP_SERIES.find((series) => series.key === "france")?.values.at(-1), 115.6);
+assert.equal(DEBT_GDP_SERIES.find((series) => series.key === "united-states")?.values[0], null, "FRED ne publie pas d’observation 2000 pour cette série");
+assert.equal(DEBT_GDP_SERIES.find((series) => series.key === "united-states")?.values.at(-1), 123.886351);
+assert.equal(DEBT_GDP_SERIES.find((series) => series.key === "japan")?.values[0], 118.497727);
+assert.equal(DEBT_GDP_SERIES.find((series) => series.key === "japan")?.values.at(-1), 206.525122);
+assert.equal(DEBT_GDP_SOURCE_NOTES.length, 4);
+assert.deepEqual(DEBT_GDP_SOURCE_NOTES.map((source) => source.dataset), [
+  "gov_10dd_edpt1 (A.PC_GDP.S13.GD)",
+  "YEQJ",
+  "USAGGXWDGGDP",
+  "WEO avril 2026, GGXWDG_NGDP"
+]);
+assert.equal(FRANCE_DEBT_GDP_Q2_2026.label, "T2 2026");
+assert.equal(FRANCE_DEBT_GDP_Q2_2026.value, 119.0);
+assert.equal(FRANCE_DEBT_GDP_Q2_2026.publisher, "Insee");
 
 assert.match(charts, /strokeDasharray=\{series\.mode === "volume" \? "7 6" : undefined\}/, "Les séries en volume doivent être en pointillé");
 assert.match(charts, /strokeWidth=\{series\.mode === "nominal" \? 2\.4 : 2\.1\}/, "Le style nominal doit rester explicite");
@@ -76,7 +90,10 @@ assert.match(charts, /seriesIndex === 0 \? assetPatternUrl\("debt-overview"/, "L
 assert.match(charts, /seriesIndex === 0 \? assetPatternUrl\("debt-breakdown"/, "La période 1996\/2013 du niveau 2 doit être rayée");
 assert.match(charts, /nativeID="debt-gdp-chart"/);
 assert.match(charts, /2000–2025/);
-assert.match(charts, /définition plus large que la dette de Maastricht/);
+assert.match(charts, /gov_10dd_edpt1/);
+assert.match(charts, /USAGGXWDGGDP/);
+assert.match(charts, /GGXWDG_NGDP/);
+assert.match(charts, /T2 2026/);
 assert.match(charts, /onMouseMove: selectFromClient/);
 assert.match(charts, /onPointerDown: selectFromClient/);
 assert.match(charts, /onTouchStart=\{\(event\) => selectFromTouch/);
@@ -104,4 +121,4 @@ for (const choice of ["Oui", "Non", "Ne se prononce pas"]) assert.match(seed, ne
 assert.equal((seed.match(/https:\/\/www\.insee\.fr\/fr\/statistiques\//g) ?? []).length, 3, "Les trois ressources locales doivent pointer vers l’Insee");
 assert.match(sitemap, /<loc>https:\/\/stamio\.fr\/question\/dette-publique<\/loc>/);
 
-console.log("Debt public editorial checks passed: Word-faithful copy, four corrected investment labels, linked asset hierarchy, complete OECD debt series, local interactive charts, admin-managed resources, and canonical sitemap URL.");
+console.log("Debt public editorial checks passed: Word-faithful copy, corrected investment labels, linked asset hierarchy, institutional debt series, France Q2 2026 marker, local interactive charts, admin-managed resources, and canonical sitemap URL.");
