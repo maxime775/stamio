@@ -2,10 +2,10 @@
   RewriteEngine On
 
   RewriteCond %{HTTP_HOST} ^www\.stamio\.fr$ [NC]
-  RewriteRule ^ https://stamio.fr%{REQUEST_URI} [R=302,L]
+  RewriteRule ^ https://stamio.fr%{REQUEST_URI} [R=301,L]
 
   RewriteCond %{HTTPS} !=on
-  RewriteRule ^ https://stamio.fr%{REQUEST_URI} [R=302,L]
+  RewriteRule ^ https://stamio.fr%{REQUEST_URI} [R=301,L]
 
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
